@@ -19,6 +19,8 @@ LIGHT_TOKENS = {
     "warn_bg": "oklch(95% 0.04 80)",
     "err_fg": "oklch(45% 0.16 25)",
     "err_bg": "oklch(94% 0.035 25)",
+    "toolbar_icon_filter": "none",
+    "toolbar_icon_hover_filter": "none",
     "scheme": "light",
 }
 
@@ -40,6 +42,8 @@ DARK_TOKENS = {
     "warn_bg": "oklch(26% 0.05 80)",
     "err_fg": "oklch(76% 0.15 25)",
     "err_bg": "oklch(25% 0.055 25)",
+    "toolbar_icon_filter": "brightness(0) invert(0.88)",
+    "toolbar_icon_hover_filter": "brightness(0) invert(0.96)",
     "scheme": "dark",
 }
 
@@ -68,6 +72,8 @@ def build_theme_css(dark_mode: bool) -> str:
   --ldp-warn-bg: {t["warn_bg"]};
   --ldp-err-fg: {t["err_fg"]};
   --ldp-err-bg: {t["err_bg"]};
+  --ldp-toolbar-icon-filter: {t["toolbar_icon_filter"]};
+  --ldp-toolbar-icon-hover-filter: {t["toolbar_icon_hover_filter"]};
   --ldp-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --ldp-font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 }}
@@ -93,9 +99,34 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {{
   border-bottom: 1px solid var(--ldp-border);
 }}
 
-[data-testid="stHeader"] button, [data-testid="stHeader"] svg {{
+[data-testid="stHeader"] button,
+[data-testid="stHeader"] a,
+[data-testid="stHeader"] svg,
+[data-testid="stToolbarActionButtonLabel"],
+[data-testid="stStatusWidget"] * {{
   color: var(--ldp-text-muted) !important;
   fill: var(--ldp-text-muted) !important;
+}}
+
+[data-testid="stToolbarActionButtonIcon"] {{
+  filter: var(--ldp-toolbar-icon-filter) !important;
+}}
+
+[data-testid="stHeader"] button:hover,
+[data-testid="stHeader"] a:hover {{
+  background-color: var(--ldp-surface) !important;
+  color: var(--ldp-text) !important;
+}}
+
+[data-testid="stHeader"] button:hover svg,
+[data-testid="stHeader"] button:hover [data-testid="stToolbarActionButtonLabel"],
+[data-testid="stHeader"] a:hover svg {{
+  color: var(--ldp-text) !important;
+  fill: var(--ldp-text) !important;
+}}
+
+[data-testid="stHeader"] [data-testid="stToolbarActionButton"]:hover [data-testid="stToolbarActionButtonIcon"] {{
+  filter: var(--ldp-toolbar-icon-hover-filter) !important;
 }}
 
 [data-testid="stSidebar"] {{
