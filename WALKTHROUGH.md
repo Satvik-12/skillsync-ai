@@ -1,6 +1,6 @@
 # SkillSync AI Application Walkthrough
 
-SkillSync AI runs from the Streamlit web interface (`streamlit_app.py`) or the CLI (`ldp/cli.py`).
+SkillSync AI runs from the live web app (`https://skillsync-ai-aas.streamlit.app/`), local Streamlit (`streamlit_app.py`), or the CLI (`ldp/cli.py`).
 Both interfaces call the same pure Python pipeline, feature store, scheduler, and governance controls.
 
 ## System Data Flow and Component Relations
@@ -71,3 +71,47 @@ data/source (catalog, profiles, schedule, adhoc)
 * **Quality**: Displays validation results, resolves or dismisses `OPEN` `review_queue` records in OLTP (`L-101`), shows masked PII text for `E-4001`, shows `E-1001` unsaid expectations with source provenance, and prints `profile_summary` metrics.
 * **Plans**: Displays module dates, evaluators, capstones, and risk slack. The human approval gate enforces `PS.approve()`: non-human roles and IDs starting with `SYS`, `AI`, or `BOT` raise `PermissionError`, while human approvers (`M-201`) move the plan to `APPROVED_BY_HUMAN`. Disruption presets and custom events call `events.handle_event()`, which checks `processed_events` for idempotency, saves capacity or deadline signals, keeps work earlier than the effective date frozen, creates a `REVISED_PENDING_ACK` plan version, and records `timeline_diffs`.
 * **Safeguards**: Executes live `check_skew`, `leakage_probe`, and `fairness_counterfactual` checks per employee, inspects DPDP field access (`rbac.view_profile`, `rbac.view_schedule`, `rbac.view_plan`) logged to `access_log`, verifies bit-for-bit manifest reproducibility (`versioning.verify()`), and runs drift monitoring (`JD_CHANGED`, `STALE_PLAN`, `SCHEDULE_SLIPPAGE`, `NEW_TECH_TERMS`, `RUBRIC_PIN_STALE`, and simulated PSI checks).
+
+## 4. How to Use the Streamlit App
+
+Open `https://skillsync-ai-aas.streamlit.app/` in a desktop or mobile browser.
+On first load, the app creates synthetic data, runs the initial batch pipeline, and opens the dashboard.
+
+### Global Header Controls
+
+* **Dark mode**: Flip the top-right **Dark mode** toggle (or append `?theme=dark` to the URL) to switch between light and dark themes.
+* **Reset**: Click **Reset** at the top right to clear SQLite databases and files, create fresh synthetic data, and rerun the initial batch pipeline.
+
+### Tab 1: Overview
+
+1. Read the four top metrics (`Profiles passed: 3`, `Quarantined: 1`, `Active plans: 3`, `Pipeline status: SUCCESS`).
+2. Click **Run batch pipeline** to reprocess all sources and replan all eligible employees (`E-1001`, `E-2001`, `E-3001`).
+3. To run one employee, select an ID in the employee dropdown and click **Run on-demand**.
+4. Check **Simulate upstream timeouts** and click **Run batch pipeline** to test transient fault injection (`LDP_FAULTS="schedule:2,adhoc:1"`). Retries recover automatically and finish with `SUCCESS`.
+5. Review **Stage execution** durations and expand **Recent audit trail** to inspect recorded stage events.
+
+### Tab 2: Quality
+
+1. Inspect **Validation gates** to see passed records (`E-1001`), fallback warnings (`E-2001` JD re-pin, `E-3001` capacity default), and quarantined profile `E-4001`.
+2. In **Quarantine review queue**, pick an `OPEN` record ID and click **Resolve item** or **Dismiss item** to update OLTP status as reviewer `L-101`.
+3. Expand **Masked PII evidence (E-4001)** to verify emails, phone numbers, and IDs are redacted before storage.
+4. Check **Week-1 unsaid expectations (E-1001)** to inspect extracted duties, JD matches (`lexicon` or `vector`), and source provenance.
+5. Expand **Dataset profiling summary** to view track totals, core field completeness, and PII detection counts.
+
+### Tab 3: Plans
+
+1. Pick an employee in **Select employee plan** (`E-1001`, `E-2001`, or `E-3001`) to view modules, hours, evaluation dates, human reviewers, capstone details, and slack days.
+2. Under **Human approval gate**, click **Test AI approval (must fail)** to verify automated approval (`AI-planner`) fails with `PermissionError`. Next, click **Approve as human (M-201)** to set the plan status to `APPROVED_BY_HUMAN`.
+3. Under **Live schedule disruption**, trigger any preset button:
+   * **Release crunch (E-1001)**: Drops weekly capacity to `1.5 h/week` for two weeks and pushes onboarding dates forward.
+   * **Approved leave (E-2001)**: Zeroes capacity across leave dates and shifts affected modules.
+   * **PoC deadline + crunch (E-3001)**: Pulls the demo deadline forward, applies capacity crunch, and defers optional leaf modules to keep must-have modules inside the fixed PoC window.
+4. Expand **Custom schedule event** to choose an employee, event type (`release_crunch`, `leave`, `shift_change`), date window, and weekly hours, then click **Apply custom event**.
+5. Check the timeline diff table (`Old window`, `New window`, `End shift`, and latency in ms). Repeating the same preset event returns `DUPLICATE_IGNORED`; use **Reset** in the header to replay presets cleanly.
+
+### Tab 4: Safeguards
+
+1. Check **Feature store safeguards** to confirm zero online/offline skew (`OK`), `Leak-free = True`, and `Fairness = True` (`Hrs/wk` stays unchanged with or without schedule signals). Expand **Feature registry metadata (17 features)** to inspect definitions.
+2. Under **RBAC and DPDP field access**, change **Subject employee**, **Requester role**, and **Requester ID** (for example, `manager` `M-201` shows permitted fields for `E-1001`, whereas `manager` `M-202` or `promo_committee` `PC-01` shows `Access DENIED`) and observe `access_log` count increase.
+3. Click **Verify manifest reproducibility** to confirm sources, Silver tables, code, and initial plans match bit-for-bit (`True`).
+4. Click **Check drift triggers** (optionally check **Simulate PSI population shift** first) to inspect `JD_CHANGED`, `SCHEDULE_SLIPPAGE`, `NEW_TECH_TERMS`, `RUBRIC_PIN_STALE`, and PSI distribution checks.

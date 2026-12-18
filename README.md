@@ -49,7 +49,9 @@ skillsync-ai/
 └── WALKTHROUGH.md           # Runtime flow and data relations walkthrough
 ```
 
-See [WALKTHROUGH.md](WALKTHROUGH.md) for the stage-by-stage execution flow and component relations.
+See [WALKTHROUGH.md](WALKTHROUGH.md) for the stage-by-stage execution flow, component relations, and app usage guide.
+
+Live App: [skillsync-ai-aas.streamlit.app](https://skillsync-ai-aas.streamlit.app/)
 
 ## Run Locally
 
