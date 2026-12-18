@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skillsync-ai"
+version = "0.1.0"
+description = "Governed L&D competency, onboarding, and progression pipeline with Streamlit UI"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.38,<2"]
+
+[project.scripts]
+ldp = "ldp.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ldp*"]
