@@ -45,8 +45,11 @@ skillsync-ai/
 ├── .gitignore
 ├── pyproject.toml
 ├── requirements.txt         # Runtime dependencies for Streamlit Community Cloud
-└── streamlit_app.py         # Streamlit entry point
+├── streamlit_app.py         # Streamlit entry point
+└── WALKTHROUGH.md           # Runtime flow and data relations walkthrough
 ```
+
+See [WALKTHROUGH.md](WALKTHROUGH.md) for the stage-by-stage execution flow and component relations.
 
 ## Run Locally
 
